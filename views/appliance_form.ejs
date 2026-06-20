@@ -1,0 +1,56 @@
+<%
+const isEdit = appliance && appliance.id;
+const body = `
+<div class="container" style="max-width:600px">
+  <div class="breadcrumb">
+    <a href="/condos">${t('condos')}</a> ›
+    <a href="/units/${room.unit_id}">${room.unit_name}</a> ›
+    <a href="/rooms/${room.id}">${room.room_name}</a> ›
+    <span>${isEdit ? t('edit_appliance') : t('new_appliance')}</span>
+  </div>
+  <div class="page-header">
+    <h1>${isEdit ? t('edit_appliance') : t('add_appliance_to') + ' ' + room.room_name}</h1>
+  </div>
+
+  <div class="card">
+    ${error ? `<div class="alert alert-error">${t(error)}</div>` : ''}
+    <form method="post" action="${isEdit ? '/appliances/' + appliance.id + '/edit' : '/rooms/' + room.id + '/appliances'}">
+      <div class="form-group">
+        <label>${t('appliance_type_req')}</label>
+        <select name="type" required>
+          <option value="">${t('select_type')}</option>
+          ${applianceTypes.map(at => `<option value="${at}" ${(appliance && appliance.type === at) ? 'selected' : ''}>${at}</option>`).join('')}
+        </select>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>${t('field_brand')}</label>
+          <input type="text" name="brand" value="${appliance ? appliance.brand || '' : ''}" placeholder="e.g. Daikin, Samsung">
+        </div>
+        <div class="form-group">
+          <label>${t('model')}</label>
+          <input type="text" name="model" value="${appliance ? appliance.model || '' : ''}" placeholder="e.g. FTK25TV">
+        </div>
+      </div>
+      <div class="form-group">
+        <label>${t('purchase_date')}</label>
+        <input type="date" name="purchased_date" value="${appliance ? appliance.purchased_date || '' : ''}">
+      </div>
+      <div class="form-group">
+        <label>${t('notes')}</label>
+        <textarea name="notes">${appliance ? appliance.notes || '' : ''}</textarea>
+      </div>
+      <div style="display:flex;gap:0.75rem;margin-top:0.5rem;flex-wrap:wrap">
+        <button type="submit" class="btn btn-primary">${isEdit ? t('save_changes') : t('add_appliance_h1')}</button>
+        <a href="/rooms/${room.id}" class="btn btn-secondary">${t('cancel')}</a>
+        ${isEdit ? `
+        <form method="post" action="/appliances/${appliance.id}/delete" style="margin-left:auto" onsubmit="return confirm('${t('confirm_del_appliance')}')">
+          <button type="submit" class="btn btn-danger">${t('delete')}</button>
+        </form>` : ''}
+      </div>
+    </form>
+  </div>
+</div>
+`;
+%>
+<%- include('layout', { body, activePage: 'condos', title: isEdit ? t('edit_appliance') : t('new_appliance') }) %>

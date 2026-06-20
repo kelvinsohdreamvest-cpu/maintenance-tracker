@@ -1,0 +1,76 @@
+<%
+const today = new Date().toISOString().slice(0,10);
+const body = `
+<div class="container">
+  <div class="breadcrumb">
+    <a href="/condos">${t('condos')}</a> ›
+    <a href="/units/${room.unit_id}">${room.unit_name}</a> ›
+    <span>${room.name}</span>
+  </div>
+  <div class="page-header">
+    <div>
+      <h1>${room.name}</h1>
+      <div style="color:#6b7280;font-size:0.9rem;margin-top:0.2rem">${t('in_unit')} ${room.unit_name}</div>
+    </div>
+    <div style="display:flex;gap:0.5rem">
+      <a href="/rooms/${room.id}/edit" class="btn btn-secondary">${t('edit_room')}</a>
+      <a href="/rooms/${room.id}/appliances/new" class="btn btn-primary">${t('add_appliance')}</a>
+    </div>
+  </div>
+
+  ${room.notes ? `<div class="card" style="background:#fffbeb;border:1px solid #fde68a;color:#92400e;font-size:0.875rem;padding:0.85rem 1rem;">📝 ${room.notes}</div>` : ''}
+
+  <div class="card" style="padding:0">
+    <div style="padding:1rem 1.5rem;border-bottom:1px solid #f3f4f6;display:flex;align-items:center;justify-content:space-between">
+      <h2 style="font-size:1rem;font-weight:600">${t('appliances_heading')} <span class="badge badge-blue">${appliances.length}</span></h2>
+    </div>
+    ${appliances.length === 0 ? `
+    <div class="empty-state">
+      <p>${t('no_appliances_room')}</p><br>
+      <a href="/rooms/${room.id}/appliances/new" class="btn btn-primary">${t('add_first_appliance')}</a>
+    </div>` : `
+    <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>${t('col_type')}</th>
+          <th>${t('col_brand_model')}</th>
+          <th>${t('col_last_service')}</th>
+          <th>${t('col_next_service')}</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        ${appliances.map(a => {
+          let statusBadge = '';
+          if (!a.last_service) {
+            statusBadge = `<span class="badge badge-gray">${t('st_no_record')}</span>`;
+          } else if (a.next_service && a.next_service < today) {
+            statusBadge = `<span class="badge badge-red">${t('st_overdue')}</span>`;
+          } else if (a.next_service && a.next_service <= new Date(Date.now() + 14*86400000).toISOString().slice(0,10)) {
+            statusBadge = `<span class="badge badge-yellow">${t('st_due_soon2')}</span>`;
+          } else {
+            statusBadge = `<span class="badge badge-green">${t('st_ok')}</span>`;
+          }
+          return `<tr>
+            <td style="font-weight:500">${a.type}</td>
+            <td style="color:#6b7280;font-size:0.85rem">${[a.brand, a.model].filter(Boolean).join(' ') || '—'}</td>
+            <td>${a.last_service || '<span style="color:#9ca3af">—</span>'}</td>
+            <td>${statusBadge} ${a.next_service || ''}</td>
+            <td>
+              <div class="actions-cell">
+                <a href="/appliances/${a.id}" class="btn btn-sm btn-secondary">${t('history')}</a>
+                <a href="/appliances/${a.id}/service/new" class="btn btn-sm btn-green">${t('add_service_short')}</a>
+                <a href="/appliances/${a.id}/edit" class="btn btn-sm btn-secondary">${t('edit')}</a>
+              </div>
+            </td>
+          </tr>`;
+        }).join('')}
+      </tbody>
+    </table>
+    </div>`}
+  </div>
+</div>
+`;
+%>
+<%- include('layout', { body, activePage: 'condos', title: room.name + ' — ' + room.unit_name }) %>

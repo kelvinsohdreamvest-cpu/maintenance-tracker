@@ -1,0 +1,67 @@
+<%
+  const body = `
+<div class="container">
+  <div class="page-header">
+    <h1>${t('dashboard')}</h1>
+    <a href="/condos" class="btn btn-primary">${t('browse_condos')}</a>
+  </div>
+
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-num">${totalCondos}</div>
+      <div class="stat-label">${t('total_condos')}</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num">${totalUnits}</div>
+      <div class="stat-label">${t('total_units')}</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num">${totalAppliances}</div>
+      <div class="stat-label">${t('total_appliances')}</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num" style="color:#dc2626">${overdueAppliances.length}</div>
+      <div class="stat-label">${t('need_attention')}</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2 style="font-size:1rem;font-weight:600;margin-bottom:1rem;color:#374151;">
+      ${t('needs_attention_heading')} <small style="font-weight:400;color:#6b7280;">${t('needs_attention_sub')}</small>
+    </h2>
+    ${overdueAppliances.length === 0 ? `<div class="empty-state"><p>${t('all_up_to_date')}</p></div>` : `
+    <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>${t('col_unit')}</th>
+          <th>${t('col_room')}</th>
+          <th>${t('col_appliance')}</th>
+          <th>${t('col_last_service')}</th>
+          <th>${t('col_next_service')}</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        ${overdueAppliances.map(a => {
+          const isOverdue = !a.next_service || a.next_service <= new Date().toISOString().slice(0,10);
+          const badge = isOverdue
+            ? `<span class="badge badge-red">${a.next_service ? t('st_overdue') : t('st_never_serviced')}</span>`
+            : `<span class="badge badge-yellow">${t('st_due_soon')}</span>`;
+          return `<tr>
+            <td><a href="/units/${a.unit_id}">${a.unit_name}</a></td>
+            <td><a href="/rooms/${a.room_id}">${a.room_name}</a></td>
+            <td>${a.type}${a.brand ? ` <span style="color:#6b7280;font-size:0.8rem">(${a.brand})</span>` : ''}</td>
+            <td>${a.last_service || `<span style="color:#9ca3af">${t('never')}</span>`}</td>
+            <td>${badge} ${a.next_service || ''}</td>
+            <td><a href="/appliances/${a.id}/service/new" class="btn btn-sm btn-green">${t('add_record')}</a></td>
+          </tr>`;
+        }).join('')}
+      </tbody>
+    </table>
+    </div>`}
+  </div>
+</div>
+`;
+%>
+<%- include('layout', { body, activePage: 'dashboard', title: t('dashboard') }) %>

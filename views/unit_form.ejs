@@ -1,0 +1,63 @@
+<%
+const isEdit = unit && unit.id;
+const condoId = condo ? condo.id : (unit ? unit.condo_id : null);
+const condoName = condo ? condo.name : '';
+const body = `
+<div class="container" style="max-width:600px">
+  <div class="breadcrumb">
+    <a href="/condos">${t('condos')}</a> ›
+    <a href="/condos/${condoId}">${condoName}</a> ›
+    <span>${isEdit ? t('edit_unit') : t('new_unit')}</span>
+  </div>
+  <div class="page-header">
+    <h1>${isEdit ? t('edit_unit') : t('add_unit_to') + ' ' + condoName}</h1>
+  </div>
+
+  <div class="card">
+    ${error ? `<div class="alert alert-error">${t(error)}</div>` : ''}
+    <form method="post" action="${isEdit ? '/units/' + unit.id + '/edit' : '/condos/' + condoId + '/units'}">
+      <div class="form-row">
+        <div class="form-group">
+          <label>${t('unit_no_req')}</label>
+          <input type="text" name="name" value="${unit ? unit.name || '' : ''}" placeholder="e.g. A-01-01, No. 12" required>
+        </div>
+        <div class="form-group">
+          <label>${t('block_phase')}</label>
+          <input type="text" name="block" value="${unit ? unit.block || '' : ''}" placeholder="e.g. Block A, Phase 1">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>${t('owner_name')}</label>
+          <input type="text" name="owner_name" value="${unit ? unit.owner_name || '' : ''}" placeholder="e.g. John Tan, Mary Wong">
+        </div>
+        <div class="form-group">
+          <label>${t('owner_behavior')}</label>
+          <select name="owner_behavior">
+            <option value="">${t('not_set')}</option>
+            <option value="Casual" ${unit && unit.owner_behavior === 'Casual' ? 'selected' : ''}>${t('behavior_Casual')}</option>
+            <option value="Cooperative" ${unit && unit.owner_behavior === 'Cooperative' ? 'selected' : ''}>${t('behavior_Cooperative')}</option>
+            <option value="Strict" ${unit && unit.owner_behavior === 'Strict' ? 'selected' : ''}>${t('behavior_Strict')}</option>
+            <option value="Difficult" ${unit && unit.owner_behavior === 'Difficult' ? 'selected' : ''}>${t('behavior_Difficult')}</option>
+            <option value="Not Contacted" ${unit && unit.owner_behavior === 'Not Contacted' ? 'selected' : ''}>${t('behavior_NotContacted')}</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>${t('notes')}</label>
+        <textarea name="notes">${unit ? unit.notes || '' : ''}</textarea>
+      </div>
+      <div style="display:flex;gap:0.75rem;margin-top:0.5rem">
+        <button type="submit" class="btn btn-primary">${isEdit ? t('save_changes') : t('add_unit_h1') }</button>
+        <a href="${isEdit ? '/units/' + unit.id : '/condos/' + condoId}" class="btn btn-secondary">${t('cancel')}</a>
+        ${isEdit ? `
+        <form method="post" action="/units/${unit.id}/delete" style="margin-left:auto" onsubmit="return confirm('${t('confirm_del_unit')}')">
+          <button type="submit" class="btn btn-danger">${t('delete_unit')}</button>
+        </form>` : ''}
+      </div>
+    </form>
+  </div>
+</div>
+`;
+%>
+<%- include('layout', { body, activePage: 'condos', title: isEdit ? t('edit_unit') : t('new_unit') }) %>

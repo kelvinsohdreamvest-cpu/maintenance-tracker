@@ -1,0 +1,53 @@
+<%
+const isEdit = editUser && editUser.id;
+const body = `
+<div class="container" style="max-width:560px">
+  <div class="breadcrumb"><a href="/users">${t('users')}</a> › <span>${isEdit ? t('edit_user') : t('new_user')}</span></div>
+  <div class="page-header">
+    <h1>${isEdit ? t('edit_user') : t('add_user_h1')}</h1>
+  </div>
+
+  <div class="card">
+    ${error ? `<div class="alert alert-error">${t(error)}</div>` : ''}
+    <form method="post" action="${isEdit ? '/users/' + editUser.id + '/edit' : '/users'}">
+      <div class="form-group">
+        <label>${t('username')} ${isEdit ? '' : '*'}</label>
+        ${isEdit
+          ? `<input type="text" value="${editUser.username}" disabled style="background:#f3f4f6;color:#6b7280">`
+          : `<input type="text" name="username" value="${editUser ? editUser.username || '' : ''}" placeholder="e.g. jenny" required>`}
+      </div>
+      <div class="form-group">
+        <label>${t('full_name')}</label>
+        <input type="text" name="full_name" value="${editUser ? editUser.full_name || '' : ''}" placeholder="e.g. Jenny Lee">
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>${t('role')}</label>
+          <select name="role">
+            <option value="staff" ${editUser && editUser.role === 'staff' ? 'selected' : ''}>${t('role_staff_opt')}</option>
+            <option value="admin" ${editUser && editUser.role === 'admin' ? 'selected' : ''}>${t('role_admin_opt')}</option>
+          </select>
+        </div>
+        ${isEdit ? `
+        <div class="form-group">
+          <label>${t('status')}</label>
+          <select name="active">
+            <option value="1" ${editUser.active ? 'selected' : ''}>${t('status_active_opt')}</option>
+            <option value="" ${!editUser.active ? 'selected' : ''}>${t('status_disabled_opt')}</option>
+          </select>
+        </div>` : ''}
+      </div>
+      <div class="form-group">
+        <label>${isEdit ? t('pwd_new_optional') : t('pwd_required')}</label>
+        <input type="text" name="password" placeholder="${isEdit ? t('ph_pwd_keep') : t('ph_pwd_set')}" ${isEdit ? '' : 'required'}>
+      </div>
+      <div style="display:flex;gap:0.75rem;margin-top:0.5rem;">
+        <button type="submit" class="btn btn-primary">${isEdit ? t('save_changes') : t('add_user_h1')}</button>
+        <a href="/users" class="btn btn-secondary">${t('cancel')}</a>
+      </div>
+    </form>
+  </div>
+</div>
+`;
+%>
+<%- include('layout', { body, activePage: 'users', title: isEdit ? t('edit_user') : t('new_user') }) %>

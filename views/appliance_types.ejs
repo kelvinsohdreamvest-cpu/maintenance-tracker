@@ -1,0 +1,45 @@
+<%
+const body = `
+<div class="container" style="max-width:760px">
+  <div class="page-header">
+    <h1>${t('appliance_types')}</h1>
+  </div>
+
+  <div class="card">
+    <h2 style="font-size:0.95rem;font-weight:600;margin-bottom:0.85rem;color:#374151;">${t('add_new_type')}</h2>
+    ${error ? `<div class="alert alert-error">${t(error)}</div>` : ''}
+    <form method="post" action="/appliance-types" style="display:flex;gap:0.5rem;">
+      <input type="text" name="name" placeholder="${t('ph_new_type')}" style="flex:1" required>
+      <button type="submit" class="btn btn-primary">${t('add_btn')}</button>
+    </form>
+  </div>
+
+  <div class="card" style="padding:0;">
+    <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>${t('col_type')}</th>
+          <th>${t('in_use')}</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        ${types.map(row => `<tr>
+          <td style="font-weight:500">${row.name}</td>
+          <td>${row.in_use > 0 ? `<span class="badge badge-blue">${row.in_use} ${t('appliances_count')}</span>` : '<span style="color:#9ca3af">—</span>'}</td>
+          <td style="text-align:right">
+            <form method="post" action="/appliance-types/${row.id}/delete" onsubmit="return confirm('${t('confirm_del_type')}')" style="display:inline">
+              <button type="submit" class="btn btn-sm btn-danger">${t('delete')}</button>
+            </form>
+          </td>
+        </tr>`).join('')}
+      </tbody>
+    </table>
+    </div>
+  </div>
+  <p style="color:#9ca3af;font-size:0.8rem;margin-top:0.75rem;">${t('type_note')}</p>
+</div>
+`;
+%>
+<%- include('layout', { body, activePage: 'appliance-types', title: t('appliance_types') }) %>

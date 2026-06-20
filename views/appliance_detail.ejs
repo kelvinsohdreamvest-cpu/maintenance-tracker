@@ -1,0 +1,115 @@
+<%
+const body = `
+<div class="container">
+  <div class="breadcrumb">
+    <a href="/condos">${t('condos')}</a> ›
+    <a href="/units/${appliance.unit_id}">${appliance.unit_name}</a> ›
+    <a href="/rooms/${appliance.room_id}">${appliance.room_name}</a> ›
+    <span>${appliance.type}</span>
+  </div>
+  <div class="page-header">
+    <div>
+      <h1>${appliance.type}</h1>
+      <div style="color:#6b7280;font-size:0.875rem;margin-top:0.3rem">
+        ${[appliance.brand, appliance.model].filter(Boolean).join(' · ') || ''}
+        ${appliance.purchased_date ? ' · ' + t('purchased') + ' ' + appliance.purchased_date : ''}
+      </div>
+    </div>
+    <div style="display:flex;gap:0.5rem">
+      <a href="/appliances/${appliance.id}/edit" class="btn btn-secondary">${t('edit')}</a>
+      <a href="/appliances/${appliance.id}/service/new" class="btn btn-primary">${t('add_service_record')}</a>
+    </div>
+  </div>
+
+  ${appliance.notes ? `<div class="card" style="background:#fffbeb;border:1px solid #fde68a;color:#92400e;font-size:0.875rem;padding:0.85rem 1rem">📝 ${appliance.notes}</div>` : ''}
+
+  <div class="card">
+    <h2 style="font-size:1rem;font-weight:600;margin-bottom:0.85rem">${t('documents')} <span class="badge badge-blue">${attachments.length}</span></h2>
+    ${attachments.length === 0 ? `<p style="color:#9ca3af;font-size:0.875rem;margin-bottom:1rem">${t('no_documents')}</p>` : `
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:1rem;margin-bottom:1.25rem">
+      ${attachments.map(at => {
+        const isImg = (at.mime_type || '').startsWith('image/');
+        const preview = isImg
+          ? `<img src="/uploads/${at.filename}" style="width:100%;height:110px;object-fit:cover;border-radius:8px 8px 0 0;display:block">`
+          : `<div style="height:110px;display:flex;align-items:center;justify-content:center;background:#f3f4f6;border-radius:8px 8px 0 0;font-size:2.5rem">📄</div>`;
+        const kindBadge = at.kind === 'Warranty Card'
+          ? `<span class="badge" style="background:#ede9fe;color:#6d28d9">${t('doc_warranty')}</span>`
+          : `<span class="badge" style="background:#dcfce7;color:#15803d">${t('doc_receipt')}</span>`;
+        return `<div style="border:1px solid #e5e7eb;border-radius:8px;overflow:hidden">
+          <a href="/uploads/${at.filename}" target="_blank">${preview}</a>
+          <div style="padding:0.6rem">
+            <div style="margin-bottom:0.4rem">${kindBadge}</div>
+            <div style="font-size:0.75rem;color:#6b7280;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" title="${at.original_name}">${at.original_name}</div>
+            <div style="display:flex;gap:0.35rem;margin-top:0.5rem">
+              <a href="/uploads/${at.filename}" target="_blank" class="btn btn-sm btn-secondary" style="flex:1">${t('view')}</a>
+              <form method="post" action="/attachments/${at.id}/delete" onsubmit="return confirm('${t('confirm_del_doc')}')" style="display:inline">
+                <button type="submit" class="btn btn-sm btn-danger">${t('del_short')}</button>
+              </form>
+            </div>
+          </div>
+        </div>`;
+      }).join('')}
+    </div>`}
+    <form method="post" action="/appliances/${appliance.id}/attachments" enctype="multipart/form-data" style="display:flex;gap:0.5rem;align-items:end;flex-wrap:wrap;border-top:1px solid #f3f4f6;padding-top:1rem">
+      <div class="form-group" style="margin:0">
+        <label>${t('document_type')}</label>
+        <select name="kind">
+          <option value="Receipt">${t('doc_receipt')}</option>
+          <option value="Warranty Card">${t('doc_warranty')}</option>
+        </select>
+      </div>
+      <div class="form-group" style="margin:0;flex:1;min-width:200px">
+        <label>${t('file_label')}</label>
+        <input type="file" name="file" accept="image/*,application/pdf" required>
+      </div>
+      <button type="submit" class="btn btn-primary">${t('upload')}</button>
+    </form>
+  </div>
+
+  <div class="card" style="padding:0">
+    <div style="padding:1rem 1.5rem;border-bottom:1px solid #f3f4f6">
+      <h2 style="font-size:1rem;font-weight:600">${t('service_history')} <span class="badge badge-blue">${records.length}</span></h2>
+    </div>
+    ${records.length === 0 ? `
+    <div class="empty-state">
+      <p>${t('no_service_records')}</p><br>
+      <a href="/appliances/${appliance.id}/service/new" class="btn btn-primary">${t('add_first_record')}</a>
+    </div>` : `
+    <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>${t('col_service_date')}</th>
+          <th>${t('col_issue')}</th>
+          <th>${t('col_action')}</th>
+          <th>${t('col_technician')}</th>
+          <th>${t('col_cost_rm')}</th>
+          <th>${t('col_next_service')}</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        ${records.map(r => `<tr>
+          <td style="font-weight:500;white-space:nowrap">${r.service_date}</td>
+          <td>${r.issue || '<span style="color:#9ca3af">—</span>'}</td>
+          <td style="color:#374151">${r.action_taken || '<span style="color:#9ca3af">—</span>'}</td>
+          <td style="color:#6b7280">${r.technician || '—'}</td>
+          <td>${r.cost != null ? 'RM ' + Number(r.cost).toFixed(2) : '—'}</td>
+          <td style="white-space:nowrap">${r.next_service_date || '—'}</td>
+          <td>
+            <div class="actions-cell">
+              <a href="/service/${r.id}/edit" class="btn btn-sm btn-secondary">${t('edit')}</a>
+              <form method="post" action="/service/${r.id}/delete" onsubmit="return confirm('${t('confirm_del_record')}')" style="display:inline">
+                <button type="submit" class="btn btn-sm btn-danger">${t('del_short')}</button>
+              </form>
+            </div>
+          </td>
+        </tr>`).join('')}
+      </tbody>
+    </table>
+    </div>`}
+  </div>
+</div>
+`;
+%>
+<%- include('layout', { body, activePage: 'condos', title: appliance.type + ' — ' + appliance.unit_name }) %>

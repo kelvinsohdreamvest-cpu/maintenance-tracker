@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login — Maintenance Tracker</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Inter', sans-serif; background: #1e3a5f; color: #1a1a1a; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 1rem; }
+    .login-card { background: white; border-radius: 14px; box-shadow: 0 10px 40px rgba(0,0,0,0.2); padding: 2.5rem; width: 100%; max-width: 380px; }
+    .logo { font-size: 1.4rem; font-weight: 700; text-align: center; margin-bottom: 0.4rem; }
+    .subtitle { text-align: center; color: #6b7280; font-size: 0.875rem; margin-bottom: 1.75rem; }
+    label { display: block; font-size: 0.875rem; font-weight: 500; color: #374151; margin-bottom: 0.35rem; }
+    input { width: 100%; padding: 0.65rem 0.85rem; border: 1px solid #d1d5db; border-radius: 8px; font-size: 0.95rem; font-family: inherit; margin-bottom: 1.1rem; }
+    input:focus { outline: none; border-color: #2563eb; box-shadow: 0 0 0 3px rgba(37,99,235,0.1); }
+    button { width: 100%; padding: 0.7rem; background: #2563eb; color: white; border: none; border-radius: 8px; font-size: 0.95rem; font-weight: 600; cursor: pointer; font-family: inherit; }
+    button:hover { background: #1d4ed8; }
+    .error { background: #fee2e2; color: #dc2626; border: 1px solid #fecaca; padding: 0.65rem 0.85rem; border-radius: 8px; font-size: 0.85rem; margin-bottom: 1.1rem; }
+  </style>
+</head>
+<body>
+  <div class="login-card">
+    <div class="logo"><%= t('brand') %></div>
+    <div class="subtitle"><%= t('login_subtitle') %></div>
+    <% if (error) { %><div class="error"><%= t(error) %></div><% } %>
+    <form method="post" action="/login">
+      <label><%= t('username') %></label>
+      <input type="text" name="username" autofocus required>
+      <label><%= t('password') %></label>
+      <input type="password" name="password" required>
+      <button type="submit"><%= t('login_btn') %></button>
+    </form>
+    <div style="text-align:center;margin-top:1.25rem;font-size:0.8rem;">
+      <a href="/lang/zh" style="color:<%= lang === 'zh' ? '#2563eb' : '#9ca3af' %>;font-weight:<%= lang === 'zh' ? '600' : '400' %>;text-decoration:none;">中文</a>
+      <span style="color:#d1d5db">|</span>
+      <a href="/lang/en" style="color:<%= lang === 'en' ? '#2563eb' : '#9ca3af' %>;font-weight:<%= lang === 'en' ? '600' : '400' %>;text-decoration:none;">EN</a>
+    </div>
+  </div>
+</body>
+</html>

@@ -1,0 +1,36 @@
+<%
+const body = `
+<div class="container">
+  <div class="page-header">
+    <h1>${t('users')}</h1>
+    <a href="/users/new" class="btn btn-primary">${t('add_user')}</a>
+  </div>
+
+  <div class="card" style="padding:0;">
+    <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>${t('username')}</th>
+          <th>${t('col_full_name')}</th>
+          <th>${t('col_role')}</th>
+          <th>${t('col_status')}</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        ${users.map(u => `<tr>
+          <td style="font-weight:500">${u.username}</td>
+          <td>${u.full_name || '—'}</td>
+          <td>${u.role === 'admin' ? `<span class="badge badge-blue">${t('role_admin')}</span>` : `<span class="badge badge-gray">${t('role_staff')}</span>`}</td>
+          <td>${u.active ? `<span class="badge badge-green">${t('status_active')}</span>` : `<span class="badge badge-red">${t('status_disabled')}</span>`}</td>
+          <td><a href="/users/${u.id}/edit" class="btn btn-sm btn-secondary">${t('edit')}</a></td>
+        </tr>`).join('')}
+      </tbody>
+    </table>
+    </div>
+  </div>
+</div>
+`;
+%>
+<%- include('layout', { body, activePage: 'users', title: t('users') }) %>

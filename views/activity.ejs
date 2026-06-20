@@ -1,0 +1,51 @@
+<%
+function actionBadge(a) {
+  if (a === 'created') return `<span class="badge badge-green">${t('act_created')}</span>`;
+  if (a === 'edited') return `<span class="badge badge-yellow">${t('act_edited')}</span>`;
+  if (a === 'deleted') return `<span class="badge badge-red">${t('act_deleted')}</span>`;
+  return `<span class="badge badge-gray">${a}</span>`;
+}
+const body = `
+<div class="container">
+  <div class="page-header">
+    <h1>${t('activity_log')}</h1>
+  </div>
+
+  <form class="search-bar" method="get" action="/activity">
+    <input type="text" name="q" placeholder="${t('search_activity')}" value="${search || ''}">
+    <button type="submit" class="btn btn-secondary">${t('search')}</button>
+    ${search ? `<a href="/activity" class="btn btn-secondary">${t('clear')}</a>` : ''}
+  </form>
+
+  <div class="card" style="padding:0;">
+    ${logs.length === 0 ? `<div class="empty-state"><p>${t('no_activity')}</p></div>` : `
+    <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>${t('col_when')}</th>
+          <th>${t('col_who')}</th>
+          <th>${t('col_action_log')}</th>
+          <th>${t('col_logtype')}</th>
+          <th>${t('col_item')}</th>
+          <th>${t('col_detail')}</th>
+        </tr>
+      </thead>
+      <tbody>
+        ${logs.map(l => `<tr>
+          <td style="white-space:nowrap;color:#6b7280;font-size:0.82rem">${l.created_at}</td>
+          <td style="font-weight:500">${l.username}</td>
+          <td>${actionBadge(l.action)}</td>
+          <td style="color:#6b7280">${l.entity_type}</td>
+          <td>${l.entity_name || '—'}</td>
+          <td style="color:#6b7280;font-size:0.85rem">${l.detail || '—'}</td>
+        </tr>`).join('')}
+      </tbody>
+    </table>
+    </div>`}
+  </div>
+  <p style="color:#9ca3af;font-size:0.8rem;margin-top:0.75rem;">${t('activity_footer')}</p>
+</div>
+`;
+%>
+<%- include('layout', { body, activePage: 'activity', title: t('activity_log') }) %>

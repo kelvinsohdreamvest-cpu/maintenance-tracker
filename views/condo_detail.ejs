@@ -1,0 +1,67 @@
+<%
+function behaviorBadge(b) {
+  if (b === 'Casual') return `<span class="badge" style="background:#dbeafe;color:#1d4ed8">${t('behavior_Casual')}</span>`;
+  if (b === 'Cooperative') return `<span class="badge" style="background:#dcfce7;color:#15803d">${t('behavior_Cooperative')}</span>`;
+  if (b === 'Strict') return `<span class="badge" style="background:#fef3c7;color:#b45309">${t('behavior_Strict')}</span>`;
+  if (b === 'Difficult') return `<span class="badge" style="background:#fee2e2;color:#dc2626">${t('behavior_Difficult')}</span>`;
+  if (b === 'Not Contacted') return `<span class="badge badge-gray">${t('behavior_NotContacted')}</span>`;
+  return '—';
+}
+const body = `
+<div class="container">
+  <div class="breadcrumb"><a href="/condos">${t('condos')}</a> › <span>${condo.name}</span></div>
+  <div class="page-header">
+    <div>
+      <h1>${condo.name}</h1>
+      ${condo.notes ? `<div style="color:#6b7280;font-size:0.9rem;margin-top:0.2rem">${condo.notes}</div>` : ''}
+    </div>
+    <div style="display:flex;gap:0.5rem">
+      <a href="/condos/${condo.id}/edit" class="btn btn-secondary">${t('edit_condo')}</a>
+      <a href="/condos/${condo.id}/units/new" class="btn btn-primary">${t('add_unit')}</a>
+    </div>
+  </div>
+
+  <form class="search-bar" method="get" action="/condos/${condo.id}">
+    <input type="text" name="q" placeholder="${t('search_unit')}" value="${search || ''}">
+    <button type="submit" class="btn btn-secondary">${t('search')}</button>
+    ${search ? `<a href="/condos/${condo.id}" class="btn btn-secondary">${t('clear')}</a>` : ''}
+  </form>
+
+  <div class="card" style="padding:0;">
+    ${units.length === 0 ? `<div class="empty-state"><p>${t('no_units')}</p><br><a href="/condos/${condo.id}/units/new" class="btn btn-primary">${t('add_first_unit')}</a></div>` : `
+    <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>${t('col_block')}</th>
+          <th>${t('col_unit')}</th>
+          <th>${t('col_owner')}</th>
+          <th>${t('col_behavior')}</th>
+          <th>${t('col_rooms')}</th>
+          <th>${t('col_appliances')}</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        ${units.map(u => `<tr>
+          <td>${u.block || '—'}</td>
+          <td><a href="/units/${u.id}" style="font-weight:500">${u.name}</a></td>
+          <td><span style="color:#6b7280;font-size:0.9rem">${u.owner_name || '—'}</span></td>
+          <td>${behaviorBadge(u.owner_behavior)}</td>
+          <td><span class="badge badge-blue">${u.room_count} ${t('rooms_count')}</span></td>
+          <td><span class="badge badge-blue">${u.appliance_count} ${t('appliances_count')}</span></td>
+          <td>
+            <div class="actions-cell">
+              <a href="/units/${u.id}" class="btn btn-sm btn-secondary">${t('view')}</a>
+              <a href="/units/${u.id}/edit" class="btn btn-sm btn-secondary">${t('edit')}</a>
+            </div>
+          </td>
+        </tr>`).join('')}
+      </tbody>
+    </table>
+    </div>`}
+  </div>
+</div>
+`;
+%>
+<%- include('layout', { body, activePage: 'condos', title: condo.name }) %>

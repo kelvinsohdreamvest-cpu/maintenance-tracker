@@ -1,0 +1,46 @@
+<%
+const body = `
+<div class="container">
+  <div class="page-header">
+    <h1>${t('condos')}</h1>
+    <a href="/condos/new" class="btn btn-primary">${t('add_condo')}</a>
+  </div>
+
+  <form class="search-bar" method="get" action="/condos">
+    <input type="text" name="q" placeholder="${t('search_condo')}" value="${search || ''}">
+    <button type="submit" class="btn btn-secondary">${t('search')}</button>
+    ${search ? `<a href="/condos" class="btn btn-secondary">${t('clear')}</a>` : ''}
+  </form>
+
+  <div class="card" style="padding:0;">
+    ${condos.length === 0 ? `<div class="empty-state"><p>${t('no_condos')}</p><br><a href="/condos/new" class="btn btn-primary">${t('add_first_condo')}</a></div>` : `
+    <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>${t('condo_name')}</th>
+          <th>${t('col_units')}</th>
+          <th>${t('col_appliances')}</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        ${condos.map(c => `<tr>
+          <td><a href="/condos/${c.id}" style="font-weight:600;font-size:0.95rem">${c.name}</a></td>
+          <td><span class="badge badge-blue">${c.unit_count} ${t('units_count')}</span></td>
+          <td><span class="badge badge-blue">${c.appliance_count} ${t('appliances_count')}</span></td>
+          <td>
+            <div class="actions-cell">
+              <a href="/condos/${c.id}" class="btn btn-sm btn-secondary">${t('open')}</a>
+              <a href="/condos/${c.id}/edit" class="btn btn-sm btn-secondary">${t('edit')}</a>
+            </div>
+          </td>
+        </tr>`).join('')}
+      </tbody>
+    </table>
+    </div>`}
+  </div>
+</div>
+`;
+%>
+<%- include('layout', { body, activePage: 'condos', title: t('condos') }) %>

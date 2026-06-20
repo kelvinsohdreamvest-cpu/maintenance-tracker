@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= typeof title !== 'undefined' ? title + ' — ' : '' %>Maintenance Tracker</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Inter', sans-serif; background: #f5f5f5; color: #1a1a1a; min-height: 100vh; }
+    a { color: #2563eb; text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    /* Nav */
+    nav { background: #1e3a5f; color: white; padding: 0.5rem 1.5rem; display: flex; align-items: center; flex-wrap: wrap; gap: 0.5rem 1.4rem; min-height: 56px; }
+    nav .logo { font-weight: 700; font-size: 1.05rem; color: white; letter-spacing: 0.3px; white-space: nowrap; margin-right: 0.5rem; }
+    nav a { color: rgba(255,255,255,0.8); font-size: 0.9rem; font-weight: 500; white-space: nowrap; }
+    nav a:hover { color: white; text-decoration: none; }
+    nav a.active { color: white; border-bottom: 2px solid #60a5fa; padding-bottom: 2px; }
+    nav .nav-right { margin-left: auto; display: flex; align-items: center; gap: 1rem; white-space: nowrap; }
+    nav .lang-switch { white-space: nowrap; font-size: 0.8rem; }
+
+    /* Layout */
+    .container { max-width: 1100px; margin: 0 auto; padding: 2rem 1.5rem; }
+
+    /* Cards */
+    .card { background: white; border-radius: 10px; box-shadow: 0 1px 4px rgba(0,0,0,0.08); padding: 1.5rem; margin-bottom: 1.25rem; }
+
+    /* Buttons */
+    .btn { display: inline-block; padding: 0.5rem 1.1rem; border-radius: 7px; font-size: 0.875rem; font-weight: 500; cursor: pointer; border: none; transition: all 0.15s; text-align: center; }
+    .btn-primary { background: #2563eb; color: white; }
+    .btn-primary:hover { background: #1d4ed8; color: white; text-decoration: none; }
+    .btn-secondary { background: #f3f4f6; color: #374151; border: 1px solid #e5e7eb; }
+    .btn-secondary:hover { background: #e9eaec; text-decoration: none; }
+    .btn-danger { background: #fee2e2; color: #dc2626; border: 1px solid #fecaca; }
+    .btn-danger:hover { background: #fecaca; text-decoration: none; }
+    .btn-sm { padding: 0.3rem 0.75rem; font-size: 0.8rem; }
+    .btn-green { background: #dcfce7; color: #16a34a; border: 1px solid #bbf7d0; }
+    .btn-green:hover { background: #bbf7d0; text-decoration: none; }
+
+    /* Badges */
+    .badge { display: inline-block; padding: 0.2rem 0.6rem; border-radius: 99px; font-size: 0.75rem; font-weight: 500; }
+    .badge-red { background: #fee2e2; color: #dc2626; }
+    .badge-yellow { background: #fef9c3; color: #a16207; }
+    .badge-green { background: #dcfce7; color: #15803d; }
+    .badge-blue { background: #dbeafe; color: #1d4ed8; }
+    .badge-gray { background: #f3f4f6; color: #6b7280; }
+
+    /* Forms */
+    .form-group { margin-bottom: 1.1rem; }
+    label { display: block; font-size: 0.875rem; font-weight: 500; color: #374151; margin-bottom: 0.35rem; }
+    input[type=text], input[type=date], input[type=number], select, textarea {
+      width: 100%; padding: 0.55rem 0.8rem; border: 1px solid #d1d5db; border-radius: 7px;
+      font-size: 0.9rem; font-family: inherit; color: #1a1a1a; background: white;
+      transition: border-color 0.15s;
+    }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: #2563eb; box-shadow: 0 0 0 3px rgba(37,99,235,0.1); }
+    textarea { resize: vertical; min-height: 80px; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+    @media (max-width: 600px) { .form-row { grid-template-columns: 1fr; } }
+
+    /* Table */
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    th { text-align: left; padding: 0.65rem 1rem; font-size: 0.8rem; font-weight: 600; color: #6b7280; background: #f9fafb; border-bottom: 1px solid #e5e7eb; text-transform: uppercase; letter-spacing: 0.5px; }
+    td { padding: 0.75rem 1rem; border-bottom: 1px solid #f3f4f6; vertical-align: middle; }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: #f9fafb; }
+
+    /* Page header */
+    .page-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 0.75rem; }
+    .page-header h1 { font-size: 1.4rem; font-weight: 700; }
+    .breadcrumb { font-size: 0.85rem; color: #6b7280; margin-bottom: 0.5rem; }
+    .breadcrumb a { color: #6b7280; }
+    .breadcrumb span { color: #1a1a1a; }
+
+    /* Stats grid */
+    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem; margin-bottom: 1.5rem; }
+    .stat-card { background: white; border-radius: 10px; padding: 1.25rem 1.5rem; box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
+    .stat-card .stat-num { font-size: 2rem; font-weight: 700; color: #1e3a5f; }
+    .stat-card .stat-label { font-size: 0.8rem; color: #6b7280; margin-top: 0.2rem; }
+
+    /* Alert */
+    .alert { padding: 0.75rem 1rem; border-radius: 7px; font-size: 0.875rem; margin-bottom: 1rem; }
+    .alert-error { background: #fee2e2; color: #dc2626; border: 1px solid #fecaca; }
+
+    /* Search */
+    .search-bar { display: flex; gap: 0.5rem; margin-bottom: 1.25rem; }
+    .search-bar input { flex: 1; }
+
+    /* Appliance icon colors */
+    .type-aircond { color: #2563eb; }
+    .type-fridge { color: #0891b2; }
+    .type-washer { color: #7c3aed; }
+    .type-dryer { color: #db2777; }
+    .type-water { color: #0284c7; }
+    .type-induction { color: #ea580c; }
+    .type-oven { color: #b45309; }
+    .type-other { color: #6b7280; }
+
+    .empty-state { text-align: center; padding: 3rem 1rem; color: #6b7280; }
+    .empty-state svg { margin-bottom: 1rem; opacity: 0.3; }
+    .actions-cell { display: flex; gap: 0.4rem; flex-wrap: wrap; }
+  </style>
+</head>
+<body>
+  <nav>
+    <span class="logo"><%= t('brand') %></span>
+    <a href="/" class="<%= typeof activePage !== 'undefined' && activePage === 'dashboard' ? 'active' : '' %>"><%= t('nav_dashboard') %></a>
+    <a href="/condos" class="<%= typeof activePage !== 'undefined' && activePage === 'condos' ? 'active' : '' %>"><%= t('nav_condos') %></a>
+    <a href="/activity" class="<%= typeof activePage !== 'undefined' && activePage === 'activity' ? 'active' : '' %>"><%= t('nav_activity') %></a>
+    <% if (typeof currentUser !== 'undefined' && currentUser && currentUser.role === 'admin') { %>
+      <a href="/appliance-types" class="<%= typeof activePage !== 'undefined' && activePage === 'appliance-types' ? 'active' : '' %>"><%= t('nav_appliance_types') %></a>
+      <a href="/users" class="<%= typeof activePage !== 'undefined' && activePage === 'users' ? 'active' : '' %>"><%= t('nav_users') %></a>
+    <% } %>
+    <% if (typeof currentUser !== 'undefined' && currentUser) { %>
+      <div class="nav-right">
+        <span class="lang-switch">
+          <a href="/lang/zh" style="color:<%= lang === 'zh' ? 'white' : 'rgba(255,255,255,0.6)' %>;font-weight:<%= lang === 'zh' ? '700' : '400' %>;text-decoration:none;">中文</a>
+          <span style="color:rgba(255,255,255,0.4)">|</span>
+          <a href="/lang/en" style="color:<%= lang === 'en' ? 'white' : 'rgba(255,255,255,0.6)' %>;font-weight:<%= lang === 'en' ? '700' : '400' %>;text-decoration:none;">EN</a>
+        </span>
+        <a href="/account/password" style="font-size:0.85rem;">👤 <%= currentUser.full_name || currentUser.username %></a>
+        <form method="post" action="/logout" style="margin:0;">
+          <button type="submit" style="background:rgba(255,255,255,0.15);color:white;border:none;padding:0.35rem 0.8rem;border-radius:6px;font-size:0.8rem;cursor:pointer;font-family:inherit;"><%= t('logout') %></button>
+        </form>
+      </div>
+    <% } %>
+  </nav>
+  <%- body %>
+</body>
+</html>

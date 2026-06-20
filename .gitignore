@@ -1,0 +1,17 @@
+# Dependencies
+node_modules/
+
+# Database (contains real data + hashed passwords — do not publish)
+tracker.db
+tracker.db-shm
+tracker.db-wal
+
+# Uploaded receipts / warranty cards
+uploads/
+
+# Environment / secrets
+.env
+
+# Logs
+*.log
+npm-debug.log*
